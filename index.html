@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OtTak Digital | Nexus Orchestrator</title>
+  
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js"></script>
+  
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // Спеціальний надійний генератор іконок для React
+    const Icon = ({ name, size = 24, className = "" }) => {
+      const spanRef = useRef(null);
+      useEffect(() => {
+        if (spanRef.current && window.lucide) {
+           spanRef.current.innerHTML = `<i data-lucide="${name}" style="width: ${size}px; height: ${size}px;"></i>`;
+           window.lucide.createIcons({ root: spanRef.current });
+        }
+      }, [name, size]);
+      return <span ref={spanRef} className={`inline-flex items-center justify-center ${className}`}></span>;
+    };
+
+    // Прив'язка іконок
+    const MonitorSmartphone = (p) => <Icon name="monitor-smartphone" {...p} />;
+    const Factory = (p) => <Icon name="factory" {...p} />;
+    const ShoppingCart = (p) => <Icon name="shopping-cart" {...p} />;
+    const Component = (p) => <Icon name="component" {...p} />;
+    const ArrowRight = (p) => <Icon name="arrow-right" {...p} />;
+    const Layers = (p) => <Icon name="layers" {...p} />;
+    const Cpu = (p) => <Icon name="cpu" {...p} />;
+    const Globe = (p) => <Icon name="globe" {...p} />;
+    const ChevronRight = (p) => <Icon name="chevron-right" {...p} />;
+    const Menu = (p) => <Icon name="menu" {...p} />;
+    const X = (p) => <Icon name="x" {...p} />;
+    const Camera = (p) => <Icon name="camera" {...p} />;
+    const Box = (p) => <Icon name="box" {...p} />;
+    const Scan = (p) => <Icon name="scan" {...p} />;
+    const ArrowLeft = (p) => <Icon name="arrow-left" {...p} />;
+
+    function App() {
+      const [isMenuOpen, setIsMenuOpen] = useState(false);
+      const [currentPage, setCurrentPage] = useState('home');
+
+      useEffect(() => {
+        if (!customElements.get('model-viewer')) {
+          const script = document.createElement('script');
+          script.type = 'module';
+          script.src = 'https://ajax.googleapis.com/ajax/libs/model-viewer/3.4.0/model-viewer.min.js';
+          document.head.appendChild(script);
+        }
+      }, []);
+
+      const navigateTo = (page, hash = '') => {
+        setCurrentPage(page);
+        setIsMenuOpen(false);
+        window.scrollTo(0, 0);
+        if (hash) {
+          setTimeout(() => {
+            const element = document.getElementById(hash);
+            if (element) element.scrollIntoView({ behavior: 'smooth' });
+          }, 100);
+        }
+      };
+
+      return (
+        <div className="min-h-screen bg-slate-50 font-sans text-slate-900 selection:bg-blue-200">
+          {/* Navigation */}
+          <nav className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-slate-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex justify-between h-20 items-center">
+                {/* Logo */}
+                <div className="flex-shrink-0 flex items-center cursor-pointer" onClick={() => navigateTo('home')}>
+                  <div className="flex flex-col items-center justify-center font-bold tracking-tight leading-none">
+                    <div className="text-3xl flex items-center">
+                      <span className="text-blue-500 font-medium mr-0.5">[</span>
+                      <span className="text-slate-900">OtTak</span>
+                      <span className="text-blue-500 font-medium ml-0.5">]</span>
+                    </div>
+                    <span className="text-[10px] uppercase tracking-[0.35em] text-slate-500 font-semibold mt-1 ml-1">
+                      DIGITAL
+                    </span>
+                  </div>
+                </div>
+
+                {/* Desktop Menu */}
+                <div className="hidden md:flex space-x-8 items-center">
+                  <button onClick={() => navigateTo('home', 'about')} className="text-slate-600 hover:text-blue-600 font-medium transition-colors">Про компанію</button>
+                  <button onClick={() => navigateTo('home', 'nexus')} className="text-slate-600 hover:text-blue-600 font-medium transition-colors">Платформа Nexus</button>
+                  <button onClick={() => navigateTo('digital-twin')} className="text-slate-600 hover:text-blue-600 font-medium transition-colors">Digital Twin Studio</button>
+                  <button onClick={() => navigateTo('home', 'ecosystem')} className="text-slate-600 hover:text-blue-600 font-medium transition-colors">Екосистема</button>
+                </div>
+
+                {/* Mobile menu button */}
+                <div className="md:hidden flex items-center">
+                  <button 
+                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                    className="text-slate-600 hover:text-slate-900 focus:outline-none"
+                  >
+                    {isMenuOpen ? <X size={28} /> : <Menu size={28} />}
+                  </button>
+                </div>
+              </div>
+            </div>
+            
+            {/* Mobile Menu */}
+            {isMenuOpen && (
+              <div className="md:hidden bg-white border-b border-slate-200 px-4 pt-2 pb-4 space-y-1 shadow-lg">
+                <button onClick={() => navigateTo('home', 'about')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Про компанію</button>
+                <button onClick={() => navigateTo('home', 'nexus')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Платформа Nexus</button>
+                <button onClick={() => navigateTo('digital-twin')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Digital Twin Studio</button>
+                <button onClick={() => navigateTo('home', 'ecosystem')} className="block w-full text-left px-3 py-2 text-base font-medium text-slate-700 hover:bg-slate-50 rounded-md">Екосистема</button>
+              </div>
+            )}
+          </nav>
+
+          {currentPage === 'home' ? (
+            <>
+              {/* Hero Section */}
+              <section className="relative overflow-hidden bg-white pt-16 pb-32">
+                <div className="absolute inset-0 z-0">
+                  <div className="absolute inset-0 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px]"></div>
+                  <div className="absolute left-0 right-0 top-0 -z-10 m-auto h-[310px] w-[310px] rounded-full bg-blue-500 opacity-20 blur-[100px]"></div>
+                </div>
+                
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                  <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 border border-blue-100 text-blue-700 font-medium text-sm mb-8">
+                    <Cpu size={16} />
+                    <span>PropTech & Industry 4.0 R&D Center</span>
+                  </div>
+                  <h1 className="text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tight mb-6">
+                    Автоматизація шляху від <br className="hidden md:block"/> 
+                    <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-cyan-500">
+                      3D-дизайну до готового продукту
+                    </span>
+                  </h1>
+                  <p className="mt-6 max-w-2xl mx-auto text-xl text-slate-600 leading-relaxed">
+                    OtTak Digital розробляє інноваційний оркестратор даних Nexus. Ми робимо процес створення кастомних меблів та інтер'єрів таким же доступним і швидким, як серійне виробництво.
+                  </p>
+                  <div className="mt-10 flex flex-col sm:flex-row gap-4 justify-center">
+                    <button onClick={() => navigateTo('home', 'nexus')} className="inline-flex justify-center items-center px-8 py-4 border border-transparent text-base font-medium rounded-lg text-white bg-blue-600 hover:bg-blue-700 shadow-lg shadow-blue-500/30 transition-all">
+                      Дізнатися про Nexus
+                      <ArrowRight className="ml-2 -mr-1" size={20} />
+                    </button>
+                    <button onClick={() => navigateTo('home', 'ecosystem')} className="inline-flex justify-center items-center px-8 py-4 border-2 border-slate-200 text-base font-medium rounded-lg text-slate-700 bg-white hover:bg-slate-50 transition-all">
+                      Наша екосистема
+                    </button>
+                  </div>
+                </div>
+              </section>
+
+              {/* About Section */}
+              <section id="about" className="py-20 bg-slate-900 text-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="grid md:grid-cols-2 gap-16 items-center">
+                    <div>
+                      <h2 className="text-3xl md:text-4xl font-bold mb-6">Про OtTak Digital</h2>
+                      <p className="text-slate-300 text-lg mb-6 leading-relaxed">
+                        Ми є продуктовою IT-компанією та резидентом Дія.City. Наша місія — цифровізація реального сектору економіки через створення розумних алгоритмів управління ланцюгами постачання та виробництва.
+                      </p>
+                      <p className="text-slate-300 text-lg leading-relaxed mb-8">
+                        Ми не просто пишемо код. Ми створюємо архітектуру для вертикально-інтегрованих холдингів, допомагаючи українським виробникам масштабуватися на глобальні ринки завдяки технологіям Digital Twin та автоматизації.
+                      </p>
+                      
+                      <div className="grid grid-cols-2 gap-6">
+                        <div className="border-l-2 border-blue-500 pl-4">
+                          <p className="text-3xl font-bold text-white">R&D</p>
+                          <p className="text-sm text-slate-400 mt-1">Власний центр розробки</p>
+                        </div>
+                        <div className="border-l-2 border-blue-500 pl-4">
+                          <p className="text-3xl font-bold text-white">Diia.City</p>
+                          <p className="text-sm text-slate-400 mt-1">Офіційний резидент</p>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div className="relative">
+                      <div className="absolute inset-0 bg-gradient-to-tr from-blue-600 to-cyan-400 rounded-2xl transform rotate-3 opacity-20"></div>
+                      <div className="bg-slate-800 border border-slate-700 rounded-2xl p-8 relative shadow-2xl">
+                        <Layers className="text-blue-400 mb-6" size={48} />
+                        <h3 className="text-2xl font-semibold mb-4">Наш фокус</h3>
+                        <ul className="space-y-4">
+                          <li className="flex items-start">
+                            <ChevronRight className="text-blue-500 mt-1 flex-shrink-0" size={20} />
+                            <span className="text-slate-300 ml-3">Розробка хмарних ERP/CRM систем для меблевої галузі.</span>
+                          </li>
+                          <li className="flex items-start">
+                            <ChevronRight className="text-blue-500 mt-1 flex-shrink-0" size={20} />
+                            <span className="text-slate-300 ml-3">Інтеграція CAD-систем з верстатами з ЧПУ.</span>
+                          </li>
+                          <li className="flex items-start">
+                            <ChevronRight className="text-blue-500 mt-1 flex-shrink-0" size={20} />
+                            <span className="text-slate-300 ml-3">Створення цифрових двійників (Digital Twins) інтер'єрних продуктів.</span>
+                          </li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Nexus Product Section */}
+              <section id="nexus" className="py-24 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="text-center max-w-4xl mx-auto mb-20">
+                    <h2 className="text-blue-600 font-semibold tracking-wide uppercase text-sm mb-3">Головний продукт</h2>
+                    <h3 className="text-4xl font-bold text-slate-900 mb-6">Оркестратор даних «Nexus»</h3>
+                    <p className="text-xl text-slate-600 mb-10">
+                      Nexus значно спрощує процес реалізації дизайн-проєктів. Це єдина екосистема даних, яка усуває прірву між задумом дизайнера та готовим виробом на об'єкті.
+                    </p>
+                    
+                    <div className="grid sm:grid-cols-3 gap-6 text-left">
+                      <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        <h4 className="text-lg font-bold text-slate-900 mb-2">100% Відповідність</h4>
+                        <p className="text-slate-600 text-sm">Проєкт реалізовується з абсолютною точністю. Фінальний інтер'єр виглядає рівно так, як на затверджених рендерах.</p>
+                      </div>
+                      <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        <h4 className="text-lg font-bold text-slate-900 mb-2">У межах бюджету</h4>
+                        <p className="text-slate-600 text-sm">Точний прорахунок матеріалів та фурнітури гарантує, що реалізація проєкту не вийде за рамки запланованого бюджету.</p>
+                      </div>
+                      <div className="bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        <h4 className="text-lg font-bold text-slate-900 mb-2">Кастомне як серійне</h4>
+                        <p className="text-slate-600 text-sm">Завдяки алгоритмам Nexus виготовлення індивідуальних меблів стає таким же системним і доступним, як мас-маркет.</p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="relative">
+                    <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-gradient-to-r from-blue-100 via-blue-400 to-blue-100 transform -translate-y-1/2 z-0"></div>
+                    
+                    <div className="grid md:grid-cols-3 gap-8 relative z-10">
+                      <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-shadow relative group">
+                        <div className="w-16 h-16 bg-blue-50 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-600 group-hover:text-white text-blue-600">
+                          <MonitorSmartphone size={32} />
+                        </div>
+                        <h4 className="text-xl font-bold text-slate-900 mb-3">1. Проєктування</h4>
+                        <p className="text-slate-600">
+                          Імпорт даних з архітектурних програм (Revit, Coohom). Автоматичний прорахунок матеріалів та фурнітури на основі 3D-моделі.
+                        </p>
+                      </div>
+
+                      <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-shadow relative group">
+                        <div className="w-16 h-16 bg-blue-50 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-600 group-hover:text-white text-blue-600">
+                          <Factory size={32} />
+                        </div>
+                        <h4 className="text-xl font-bold text-slate-900 mb-3">2. Виробництво</h4>
+                        <p className="text-slate-600">
+                          Генерація карт розкрою, передача G-кодів на верстати, управління складськими залишками та чергою замовлень у реальному часі.
+                        </p>
+                      </div>
+
+                      <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm hover:shadow-xl transition-shadow relative group">
+                        <div className="w-16 h-16 bg-blue-50 rounded-xl flex items-center justify-center mb-6 group-hover:scale-110 transition-transform group-hover:bg-blue-600 group-hover:text-white text-blue-600">
+                          <ShoppingCart size={32} />
+                        </div>
+                        <h4 className="text-xl font-bold text-slate-900 mb-3">3. Реалізація</h4>
+                        <p className="text-slate-600">
+                          Синхронізація з e-commerce платформами. Клієнт бачить статус виготовлення свого замовлення, логістику та електронні інструкції.
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              {/* Ecosystem Section */}
+              <section id="ecosystem" className="py-24 bg-slate-50 border-t border-slate-200">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="flex flex-col md:flex-row justify-between items-end mb-16 gap-6">
+                    <div className="max-w-2xl">
+                      <h2 className="text-blue-600 font-semibold tracking-wide uppercase text-sm mb-3">Масштабування</h2>
+                      <h3 className="text-4xl font-bold text-slate-900 mb-4">Екосистема партнерів</h3>
+                      <p className="text-xl text-slate-600">
+                        Nexus вже тестується та впроваджується на базі групи партнерських компаній, комплексно закриваючи потреби у реалізації дизайн-проєктів.
+                      </p>
+                    </div>
+                    <a href="mailto:hello@ottak.digital" className="text-blue-600 font-medium hover:text-blue-700 flex items-center gap-2 group">
+                      Стати партнером екосистеми
+                      <ArrowRight className="group-hover:translate-x-1 transition-transform" size={16} />
+                    </a>
+                  </div>
+
+                  <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                    {/* OtTak */}
+                    <a href="https://ottak.com.ua" target="_blank" rel="noreferrer" className="block bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all group">
+                      <div className="h-12 w-12 rounded-full bg-slate-900 text-white flex items-center justify-center mb-6 font-bold text-xl group-hover:bg-blue-600 transition-colors">
+                        O
+                      </div>
+                      <h4 className="text-lg font-bold text-slate-900 mb-2">OtTak Studio</h4>
+                      <p className="text-slate-500 text-sm mb-4">Студія дизайну інтер'єрів. Джерело генерації проєктних даних.</p>
+                      <span className="text-blue-600 text-sm font-medium">ottak.com.ua</span>
+                    </a>
+
+                    {/* Crafters */}
+                    <a href="https://crafters.in.ua" target="_blank" rel="noreferrer" className="block bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all group">
+                      <div className="h-12 w-12 rounded-full bg-orange-500 text-white flex items-center justify-center mb-6 font-bold text-xl group-hover:bg-blue-600 transition-colors">
+                        C
+                      </div>
+                      <h4 className="text-lg font-bold text-slate-900 mb-2">Crafters</h4>
+                      <p className="text-slate-500 text-sm mb-4">Виробництво корпусних меблів. Апаратна база для відпрацювання алгоритмів.</p>
+                      <span className="text-blue-600 text-sm font-medium">crafters.in.ua</span>
+                    </a>
+
+                    {/* Dodomiv */}
+                    <a href="https://dodomiv.shop" target="_blank" rel="noreferrer" className="block bg-white p-6 rounded-2xl border border-slate-200 hover:border-blue-300 hover:shadow-lg transition-all group">
+                      <div className="h-12 w-12 rounded-full bg-green-500 text-white flex items-center justify-center mb-6 font-bold text-xl group-hover:bg-blue-600 transition-colors">
+                        D
+                      </div>
+                      <h4 className="text-lg font-bold text-slate-900 mb-2">Dodomiv</h4>
+                      <p className="text-slate-500 text-sm mb-4">E-commerce платформа. Роздрібна реалізація стандартизованих продуктів.</p>
+                      <span className="text-blue-600 text-sm font-medium">dodomiv.shop</span>
+                    </a>
+
+                    {/* Accents */}
+                    <a href="https://accents.com.ua" target="_blank" rel="noreferrer" className="block bg-white p-6 rounded-2xl border border-blue-100 hover:border-blue-400 hover:shadow-lg transition-all group relative overflow-hidden">
+                      <div className="absolute top-0 right-0 bg-blue-100 text-blue-700 text-[10px] font-bold px-2 py-1 uppercase tracking-wider rounded-bl-lg">
+                        Масштабування
+                      </div>
+                      <div className="h-12 w-12 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-6 font-bold text-xl border border-slate-200 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                        <Component size={24} />
+                      </div>
+                      <h4 className="text-lg font-bold text-slate-900 mb-2">Accents</h4>
+                      <p className="text-slate-500 text-sm mb-4">Виробництво меблевої фурнітури. Приклад інтеграції суміжних виробництв у Nexus.</p>
+                      <span className="text-blue-600 text-sm font-medium">accents.com.ua</span>
+                    </a>
+                  </div>
+                </div>
+              </section>
+            </>
+          ) : (
+            /* Digital Twin Studio Page */
+            <div className="animate-in fade-in duration-500">
+              <section className="bg-slate-900 pt-16 pb-32 relative overflow-hidden">
+                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_right,#1e3a8a,transparent_50%)] opacity-40"></div>
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                  <button onClick={() => navigateTo('home')} className="text-slate-400 hover:text-white flex items-center gap-2 mb-12 transition-colors">
+                    <ArrowLeft size={20} />
+                    На головну
+                  </button>
+                  <div className="grid md:grid-cols-2 gap-12 items-center">
+                    <div>
+                      <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-slate-800 border border-slate-700 text-blue-400 font-medium text-sm mb-6">
+                        <Scan size={16} />
+                        <span>3D Scanning & PBR Texturing</span>
+                      </div>
+                      <h1 className="text-5xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                        Digital Twin <br/>
+                        <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-cyan-400">Studio</span>
+                      </h1>
+                      <p className="text-xl text-slate-300 leading-relaxed mb-8">
+                        Ми створюємо точні цифрові копії (Digital Twins) реальних меблів та предметів інтер'єру. Ці дані стають основою для VR/AR, інтеграції в CAD-системи та e-commerce.
+                      </p>
+                    </div>
+                    <div className="relative aspect-square md:aspect-auto md:h-[450px] bg-slate-800 rounded-2xl border border-slate-700 overflow-hidden flex items-center justify-center shadow-2xl group">
+                      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:32px_32px]"></div>
+                      
+                      <model-viewer
+                        src="https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/master/2.0/SheenChair/glTF-Binary/SheenChair.glb"
+                        camera-controls="true"
+                        auto-rotate="true"
+                        shadow-intensity="1"
+                        environment-image="neutral"
+                        exposure="1.2"
+                        style={{ width: '100%', height: '100%', zIndex: 10, cursor: 'grab' }}
+                        alt="3D модель крісла"
+                      ></model-viewer>
+
+                      <div className="absolute top-4 right-4 bg-slate-900/60 backdrop-blur-sm text-slate-300 text-xs px-3 py-1.5 rounded-full z-20 pointer-events-none flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Scan size={14} />
+                        Можна крутити
+                      </div>
+
+                      <div className="absolute bottom-6 left-6 right-6 bg-slate-900/80 backdrop-blur border border-slate-700 p-4 rounded-xl z-20 pointer-events-none">
+                        <div className="flex justify-between items-center">
+                          <div>
+                            <p className="text-sm text-slate-400">Модель:</p>
+                            <p className="text-white font-medium">Крісло "OtTak Lounge"</p>
+                          </div>
+                          <div className="text-right">
+                            <p className="text-sm text-slate-400">Точність:</p>
+                            <p className="text-green-400 font-medium">LOD 0 (4K PBR)</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="py-24 bg-white">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                  <div className="text-center max-w-3xl mx-auto mb-16">
+                    <h2 className="text-3xl font-bold text-slate-900 mb-6">Наші послуги та технології</h2>
+                    <p className="text-lg text-slate-600">
+                      Студія забезпечує повний цикл оцифрування для меблевих виробників, створюючи асети, оптимізовані для будь-яких платформ.
+                    </p>
+                  </div>
+                  <div className="grid md:grid-cols-3 gap-8">
+                    <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200">
+                      <div className="w-14 h-14 bg-blue-100 text-blue-600 rounded-xl flex items-center justify-center mb-6">
+                        <Scan size={28} />
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900 mb-3">Фотограмметрія та скан</h3>
+                      <p className="text-slate-600">
+                        Високоточне 3D-сканування реальних зразків меблів та фактур з точністю до міліметра для збереження оригінальної ергономіки.
+                      </p>
+                    </div>
+                    <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200">
+                      <div className="w-14 h-14 bg-purple-100 text-purple-600 rounded-xl flex items-center justify-center mb-6">
+                        <Camera size={28} />
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900 mb-3">Створення PBR-матеріалів</h3>
+                      <p className="text-slate-600">
+                        Генерація безшовних фізично коректних текстур (albedo, normal, roughness) для тканин, дерева та металу.
+                      </p>
+                    </div>
+                    <div className="bg-slate-50 p-8 rounded-2xl border border-slate-200">
+                      <div className="w-14 h-14 bg-cyan-100 text-cyan-600 rounded-xl flex items-center justify-center mb-6">
+                        <Box size={28} />
+                      </div>
+                      <h3 className="text-xl font-bold text-slate-900 mb-3">Оптимізація (Retopology)</h3>
+                      <p className="text-slate-600">
+                        Підготовка легких low-poly моделей для швидкого завантаження на web-сайтах (dodomiv.shop) та AR-додатках.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </section>
+
+              <section className="py-20 bg-slate-50 border-t border-slate-200">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                  <h2 className="text-2xl font-bold text-slate-900 mb-6">Інтеграція з екосистемою</h2>
+                  <p className="text-lg text-slate-600 max-w-2xl mx-auto mb-8">
+                    Усі створені цифрові двійники автоматично додаються до бази даних платформи <span className="font-semibold text-blue-600">Nexus</span>. Це дозволяє дизайнерам (OtTak Studio) одразу використовувати їх у проєктах, а клієнтам — бачити реалістичний товар у магазині <a href="https://dodomiv.shop" target="_blank" rel="noreferrer" className="font-semibold text-blue-600 hover:text-blue-700 hover:underline transition-all">Dodomiv.shop</a>.
+                  </p>
+                  <button onClick={() => navigateTo('home', 'nexus')} className="inline-flex items-center gap-2 px-6 py-3 bg-white border border-slate-300 rounded-lg text-slate-700 hover:bg-slate-50 font-medium transition-colors">
+                    Детальніше про Nexus
+                    <ArrowRight className="ml-2" size={18} />
+                  </button>
+                </div>
+              </section>
+            </div>
+          )}
+
+          {/* CTA Section */}
+          <section className="bg-blue-600 py-16">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+              <h2 className="text-3xl font-bold text-white mb-6">Відкриті до співпраці та інновацій</h2>
+              <p className="text-blue-100 text-lg mb-8 max-w-2xl mx-auto">
+                Ми постійно розширюємо нашу команду R&D фахівців та шукаємо нові виробництва для пілотного підключення до платформи Nexus.
+              </p>
+              <a href="mailto:hello@ottak.digital" className="inline-flex justify-center items-center px-8 py-3 border border-transparent text-base font-medium rounded-lg text-blue-600 bg-white hover:bg-blue-50 transition-colors shadow-lg shadow-black/10">
+                Зв'язатися з керівництвом
+              </a>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <footer className="bg-slate-900 border-t border-slate-800 pt-16 pb-8 text-slate-400">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="grid md:grid-cols-4 gap-12 mb-12">
+                <div className="col-span-1 md:col-span-2">
+                  <div className="flex flex-col items-start justify-center font-bold tracking-tight leading-none mb-6 cursor-pointer" onClick={() => navigateTo('home')}>
+                    <div className="text-2xl flex items-center">
+                      <span className="text-blue-500 font-medium mr-0.5">[</span>
+                      <span className="text-white">OtTak</span>
+                      <span className="text-blue-500 font-medium ml-0.5">]</span>
+                    </div>
+                    <span className="text-[9px] uppercase tracking-[0.35em] text-slate-400 font-semibold mt-1 ml-1">
+                      DIGITAL
+                    </span>
+                  </div>
+                  <p className="mb-6 max-w-md">
+                    Продуктова IT-компанія, розробник B2B-рішень для автоматизації процесів проєктування та виробництва.
+                  </p>
+                  <div className="flex items-center gap-2 text-sm text-slate-300">
+                    <Globe size={16} className="text-blue-500" />
+                    <span>Резидент спецрежиму Дія.City</span>
+                  </div>
+                </div>
+                
+                <div>
+                  <h4 className="text-white font-semibold mb-4">Продукти</h4>
+                  <ul className="space-y-2 text-sm">
+                    <li><button onClick={() => navigateTo('home', 'nexus')} className="hover:text-blue-400 transition-colors">Nexus Orchestrator</button></li>
+                    <li><button onClick={() => navigateTo('digital-twin')} className="hover:text-blue-400 transition-colors">Digital Twin Studio</button></li>
+                    <li><button onClick={() => navigateTo('home', 'ecosystem')} className="hover:text-blue-400 transition-colors">Екосистема партнерів</button></li>
+                  </ul>
+                </div>
+
+                <div>
+                  <h4 className="text-white font-semibold mb-4">Контакти</h4>
+                  <ul className="space-y-2 text-sm">
+                    <li>ТОВ "ОТТАК ДІДЖИТАЛ"</li>
+                    <li>ЄДРПОУ: 12345678</li>
+                    <li>м. Тернопіль, Україна</li>
+                    <li className="pt-2"><a href="mailto:hello@ottak.digital" className="text-blue-400 hover:text-blue-300">hello@ottak.digital</a></li>
+                  </ul>
+                </div>
+              </div>
+              
+              <div className="border-t border-slate-800 pt-8 flex flex-col md:flex-row justify-between items-center text-sm">
+                <p>&copy; {new Date().getFullYear()} ТОВ «ОТТАК ДІДЖИТАЛ». Всі права захищені.</p>
+                <div className="mt-4 md:mt-0 space-x-4">
+                  <a href="#" className="hover:text-white transition-colors">Політика конфіденційності</a>
+                </div>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    // Запускаємо додаток
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
